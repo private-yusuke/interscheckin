@@ -1,22 +1,23 @@
 [versions]
 androidxJunit = "1.3.0"
-composeNav = "2.9.8"
+composeNav = "2.10.2"
 datastorePreferences = "1.2.1"
 detekt = "1.23.8"
 espressoCore = "3.7.0"
 hilt = "2.60.1"
 junit = "4.13.2"
-kotlin = "2.4.10"
+kotlin = "2.5.0"
 mockk = "1.14.11"
 paging = "3.5.1"
 playServicesLocation = "21.4.0"
-room = "2.8.4"
+room = "2.8.5"
 twitterComposeRules = "0.0.26"
 
 [libraries]
+kotlin-metadata-jvm = { group = "org.jetbrains.kotlin", name = "kotlin-metadata-jvm", version.ref = "kotlin" }
 accompanist-permissions = { group = "com.google.accompanist", name = "accompanist-permissions", version = "0.37.3" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version = "1.13.0" }
-androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version = "2026.08.00" }
+androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version = "2026.12.00" }
 androidx-compose-material-icons-core = { group = "androidx.compose.material", name = "material-icons-core" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 androidx-compose-material3-adaptive-core = { group = "androidx.compose.material3.adaptive", name = "adaptive" }
@@ -26,7 +27,7 @@ androidx-compose-ui-core = { group = "androidx.compose.ui", name = "ui" }
 androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
-androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version = "1.19.0" }
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version = "1.19.1" }
 androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version = "1.2.0" }
 androidx-fragment-ktx = { group = "androidx.fragment", name = "fragment-ktx", version = "1.9.0" }
 androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxJunit" }
@@ -44,8 +45,8 @@ dagger-hilt-android-testing = { group = "com.google.dagger", name = "hilt-androi
 dagger-hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
 androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version = "1.4.0" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
-kotlinx-collections-immutable = { group = "org.jetbrains.kotlinx", name = "kotlinx-collections-immutable", version = "0.5.1" }
-kotlinx-serialization-protobuf = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-protobuf", version = "1.11.0" }
+kotlinx-collections-immutable = { group = "org.jetbrains.kotlinx", name = "kotlinx-collections-immutable", version = "0.5.2" }
+kotlinx-serialization-protobuf = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-protobuf", version = "1.13.0" }
 mockk-core = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
 mockk-agent = { group = "io.mockk", name = "mockk-agent", version.ref = "mockk" }
 mockk-android = { group = "io.mockk", name = "mockk-android", version.ref = "mockk" }
@@ -70,11 +71,11 @@ kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 androidx-wear-compose-material = { group = "androidx.wear.compose", name = "compose-material", version = "1.6.2" }
 
 [plugins]
-android-application = { id = "com.android.application", version = "9.3.2" }
-android-library = { id = "com.android.library", version = "9.3.2" }
+android-application = { id = "com.android.application", version = "9.5.3" }
+android-library = { id = "com.android.library", version = "9.5.3" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-plugin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
-ksp = { id = "com.google.devtools.ksp", version = "2.3.11" }
-dependency-analysis = { id = "com.autonomousapps.dependency-analysis", version = "3.18.0" }
+ksp = { id = "com.google.devtools.ksp", version = "2.3.15" }
+dependency-analysis = { id = "com.autonomousapps.dependency-analysis", version = "3.21.0" }

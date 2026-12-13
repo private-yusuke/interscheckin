@@ -9,7 +9,9 @@ plugins {
 
 android {
     namespace = "pub.yusuke.interscheckin"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "pub.yusuke.interscheckin"
@@ -88,6 +90,11 @@ dependencies {
     implementation(project(path = ":library:foursquare-client"))
     implementation(project(path = ":library:repositories"))
     ksp(libs.dagger.hilt.compiler)
+    constraints {
+        add("ksp", libs.kotlin.metadata.jvm) {
+            because("Hilt must read metadata produced by the project Kotlin compiler")
+        }
+    }
     implementation(project(path = ":library:fusedlocationktx"))
     testImplementation(libs.junit)
     testImplementation(libs.mockk.core)

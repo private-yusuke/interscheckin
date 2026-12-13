@@ -39,7 +39,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -66,12 +66,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import androidx.window.core.layout.WindowHeightSizeClass
 import androidx.window.core.layout.WindowSizeClass
-import androidx.window.core.layout.WindowWidthSizeClass
 import coil.compose.rememberAsyncImagePainter
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -82,23 +80,6 @@ import pub.yusuke.interscheckin.R
 import pub.yusuke.interscheckin.navigation.InterscheckinScreens
 import pub.yusuke.interscheckin.ui.theme.InterscheckinTextStyle
 import pub.yusuke.interscheckin.ui.theme.InterscheckinTheme
-
-private sealed interface MainScreenType {
-    data object Compact : MainScreenType
-    data object PortraitMedium : MainScreenType
-    data object Extra : MainScreenType
-}
-
-@Composable
-private fun screenType(windowSizeClass: WindowSizeClass = currentWindowAdaptiveInfo().windowSizeClass) = when {
-    windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.COMPACT &&
-        windowSizeClass.windowHeightSizeClass == WindowHeightSizeClass.COMPACT ->
-        MainScreenType.Compact
-    windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.COMPACT &&
-        windowSizeClass.windowHeightSizeClass != WindowHeightSizeClass.COMPACT ->
-        MainScreenType.PortraitMedium
-    else -> MainScreenType.Extra
-}
 
 @Composable
 private fun MainScreenContent(
@@ -122,10 +103,9 @@ private fun MainScreenContent(
     isPrivateCheckin: Boolean,
     onPrivateCheckinChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    windowSizeClass: WindowSizeClass = currentWindowAdaptiveInfo().windowSizeClass,
+    windowSizeClass: WindowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass,
 ) {
     val screen = screenType(windowSizeClass)
-//    val screen: MainScreenType = MainScreenType.Compact
 
     when (screen) {
         MainScreenType.Compact -> MainScreenCompactContent(

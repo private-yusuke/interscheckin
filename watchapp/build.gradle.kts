@@ -47,6 +47,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.core)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.wear.compose.material)
+    implementation(libs.androidx.wear.tooling.preview)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.splashscreen)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

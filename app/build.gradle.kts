@@ -3,8 +3,13 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.plugin.serialization)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
     id("kotlin-parcelize")
     id("dagger.hilt.android.plugin")
+}
+
+room {
+    schemaDirectory("$projectDir/schemas")
 }
 
 android {
@@ -23,12 +28,6 @@ android {
         testInstrumentationRunner = "pub.yusuke.interscheckin.CustomTestRunner"
         vectorDrawables {
             useSupportLibrary = true
-        }
-
-        javaCompileOptions {
-            annotationProcessorOptions {
-                arguments += "room.schemaLocation" to "$projectDir/schemas"
-            }
         }
     }
 
@@ -78,7 +77,7 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.gms.play.services.location)
     implementation(libs.dagger.hilt.android.core)
-    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
     // Paging
     implementation(libs.androidx.paging.common)

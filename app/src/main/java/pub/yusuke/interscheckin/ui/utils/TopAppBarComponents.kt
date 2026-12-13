@@ -2,7 +2,7 @@ package pub.yusuke.interscheckin.ui.utils
 
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -18,7 +18,7 @@ fun InterscheckinTopBar(
     titleText: String,
     onClickNavigationIcon: () -> Unit,
     modifier: Modifier = Modifier,
-    navigationIcon: ImageVector = Icons.Filled.ArrowBack,
+    navigationIcon: ImageVector = Icons.AutoMirrored.Filled.ArrowBack,
     navigationIconDescription: String = "backIcon",
     actions: @Composable RowScope.() -> Unit = {},
 ) {

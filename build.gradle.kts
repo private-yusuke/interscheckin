@@ -14,12 +14,13 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.plugin.serialization)
     alias(libs.plugins.detekt)
+    alias(libs.plugins.room) apply false
     alias(libs.plugins.ksp)
     alias(libs.plugins.dependency.analysis)
     alias(libs.plugins.compose.compiler) apply false
 }
 // see https://detekt.dev/docs/introduction/reporting/#merging-reports
-val reportMerge by tasks.registering(ReportMergeTask::class) {
+val reportMerge = tasks.register<ReportMergeTask>("reportMerge") {
     output.set(rootProject.layout.buildDirectory.file("reports/detekt/merge.xml")) // or "reports/detekt/merge.sarif"
 }
 subprojects {
@@ -33,7 +34,7 @@ subprojects {
     detekt {
         buildUponDefaultConfig = true
         parallel = true
-        config = files("${project.rootDir}/config/detekt/detekt.yml")
+        config.setFrom("${project.rootDir}/config/detekt/detekt.yml")
         baseline = file("${project.rootDir}/config/detekt/baseline.yml")
         ignoreFailures = false
         autoCorrect = true
@@ -56,7 +57,7 @@ tasks.withType<Detekt>().configureEach {
 tasks.withType<DetektCreateBaselineTask>().configureEach {
     jvmTarget = "17"
 }
-val detektProjectBaseline by tasks.registering(DetektCreateBaselineTask::class) {
+tasks.register<DetektCreateBaselineTask>("detektProjectBaseline") {
     description = "Overrides current baseline."
     ignoreFailures.set(true)
     parallel.set(true)

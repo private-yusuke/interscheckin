@@ -1,14 +1,14 @@
 [versions]
 androidxJunit = "1.3.0"
 composeNav = "2.10.2"
-datastorePreferences = "1.2.1"
+datastorePreferences = "1.3.0"
 detekt = "1.23.8"
 espressoCore = "3.7.0"
-hilt = "2.60.1"
+hilt = "2.61"
 junit = "4.13.2"
 kotlin = "2.5.0"
-mockk = "1.14.11"
-paging = "3.5.1"
+mockk = "1.14.13"
+paging = "3.5.3"
 playServicesLocation = "21.4.0"
 room = "2.8.5"
 twitterComposeRules = "0.0.26"
@@ -32,7 +32,7 @@ androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscree
 androidx-fragment-ktx = { group = "androidx.fragment", name = "fragment-ktx", version = "1.9.1" }
 androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxJunit" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version = "2.11.1" }
-androidx-lifecycle-viewmodel-ktx = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-ktx", version = "2.11.0" }
+androidx-lifecycle-viewmodel-ktx = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-ktx", version = "2.11.1" }
 androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 coil-compose = { group = "io.coil-kt", name = "coil-compose", version = "2.7.0" }
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastorePreferences" }
@@ -52,23 +52,23 @@ mockk-agent = { group = "io.mockk", name = "mockk-agent", version.ref = "mockk" 
 mockk-android = { group = "io.mockk", name = "mockk-android", version.ref = "mockk" }
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "composeNav" }
 androidx-paging-common = { group = "androidx.paging", name = "paging-common", version.ref = "paging" }
-androidx-paging-compose = { group = "androidx.paging", name = "paging-compose", version = "3.5.1" }
+androidx-paging-compose = { group = "androidx.paging", name = "paging-compose", version.ref = "paging" }
 gms-play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
 room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 room-paging = { group = "androidx.room", name = "room-paging", version.ref = "room" }
 room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
-spatia-room = { group = "com.github.anboralabs", name = "spatia-room", version = "1.0.1" }
-tink-android = { group = "com.google.crypto.tink", name = "tink-android", version = "1.23.0" }
+spatia-room = { group = "com.github.anboralabs", name = "spatia-room", version = "1.0.2" }
+tink-android = { group = "com.google.crypto.tink", name = "tink-android", version = "1.24.0" }
 twitter-compose-rules-detekt = { group = "com.twitter.compose.rules", name = "detekt", version.ref = "twitterComposeRules" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version = "1.8.0" }
 retrofit2-retrofit = { group = "com.squareup.retrofit2", name = "retrofit", version = "3.0.0" }
 retrofit2-converter-moshi = { group = "com.squareup.retrofit2", name = "converter-moshi", version = "3.0.0" }
 moshi-kotlin = { group = "com.squareup.moshi", name = "moshi-kotlin", version = "1.15.2" }
-okhttp3-logging-interceptor = { group = "com.squareup.okhttp3", name = "logging-interceptor", version = "5.5.0" }
+okhttp3-logging-interceptor = { group = "com.squareup.okhttp3", name = "logging-interceptor", version = "5.5.1" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version = "1.11.0" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version = "1.11.0" }
-androidx-wear-compose-material = { group = "androidx.wear.compose", name = "compose-material", version = "1.6.2" }
+androidx-wear-compose-material = { group = "androidx.wear.compose", name = "compose-material", version = "1.7.2" }
 
 [plugins]
 android-application = { id = "com.android.application", version = "9.5.3" }

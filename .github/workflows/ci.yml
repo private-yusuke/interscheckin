@@ -52,10 +52,20 @@ jobs:
       with:
         distribution: zulu
         java-version: '17'
+    - name: Locate Android SDK on macOS
+      if: runner.os == 'macOS'
+      run: |
+        sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}}"
+        test -x "$sdk/platform-tools/adb"
+        echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+        echo "$sdk/platform-tools" >> "$GITHUB_PATH"
     - name: Build APK for instrumented tests
       run: ./gradlew packageDebug packageDebugAndroidTest
     - name: Wake up the device
-      run: adb shell input keyevent KEYCODE_MENU
+      run: |
+        serial="$(adb -d get-serialno)"
+        echo "ANDROID_SERIAL=$serial" >> "$GITHUB_ENV"
+        adb -s "$serial" shell input keyevent KEYCODE_MENU
     - name: Run instrumented tests with the physical device connected
       run: ./gradlew connectedAndroidTest
     

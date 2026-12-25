@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,6 +46,7 @@ import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -71,7 +74,6 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import androidx.window.core.layout.WindowSizeClass
 import coil.compose.rememberAsyncImagePainter
-import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -91,7 +93,7 @@ private fun MainScreenContent(
     venuesState: MainContract.VenuesState,
     onClickVenue: (String) -> Unit,
     onLongClickVenue: (String) -> Unit,
-    selectedVenueId: String,
+    selectedVenueId: String?,
     onDrivingModeCheckboxClicked: (Boolean) -> Unit,
     drivingEnabled: Boolean,
     onUpdateVenueListButtonClicked: () -> Unit,
@@ -105,18 +107,28 @@ private fun MainScreenContent(
     modifier: Modifier = Modifier,
     windowSizeClass: WindowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass,
 ) {
-    val screen = screenType(windowSizeClass)
+    // Keep the list's saveable state at the same call site when the layout changes.
+    val listState = rememberLazyListState()
+    val venueList: @Composable (Modifier) -> Unit = { listModifier ->
+        VenueList(
+            venuesState = venuesState,
+            locationState = locationState,
+            selectedVenueId = selectedVenueId,
+            onClickVenue = onClickVenue,
+            onLongClickVenue = onLongClickVenue,
+            listState = listState,
+            modifier = listModifier,
+        )
+    }
 
-    when (screen) {
+    when (screenType(windowSizeClass)) {
         MainScreenType.Compact -> MainScreenCompactContent(
             locationState,
             shout,
             onShoutChange,
             onCheckinButtonClicked,
             checkinState,
-            venuesState,
-            onClickVenue,
-            onLongClickVenue,
+            venueList,
             selectedVenueId,
             onDrivingModeCheckboxClicked,
             drivingEnabled,
@@ -136,9 +148,7 @@ private fun MainScreenContent(
             onShoutChange,
             onCheckinButtonClicked,
             checkinState,
-            venuesState,
-            onClickVenue,
-            onLongClickVenue,
+            venueList,
             selectedVenueId,
             onDrivingModeCheckboxClicked,
             drivingEnabled,
@@ -157,9 +167,7 @@ private fun MainScreenContent(
             onShoutChange,
             onCheckinButtonClicked,
             checkinState,
-            venuesState,
-            onClickVenue,
-            onLongClickVenue,
+            venueList,
             selectedVenueId,
             onDrivingModeCheckboxClicked,
             drivingEnabled,
@@ -183,10 +191,8 @@ private fun MainScreenCompactContent(
     onShoutChange: (String) -> Unit,
     onCheckinButtonClicked: () -> Unit,
     checkinState: MainContract.CheckinState,
-    venuesState: MainContract.VenuesState,
-    onClickVenue: (String) -> Unit,
-    onLongClickVenue: (String) -> Unit,
-    selectedVenueId: String,
+    venueList: @Composable (Modifier) -> Unit,
+    selectedVenueId: String?,
     onDrivingModeCheckboxClicked: (Boolean) -> Unit,
     drivingEnabled: Boolean,
     onUpdateVenueListButtonClicked: () -> Unit,
@@ -233,15 +239,7 @@ private fun MainScreenCompactContent(
         Box(
             modifier = Modifier.fillMaxSize().padding(innerPadding),
         ) {
-            VenueList(
-                venuesState,
-                locationState,
-                selectedVenueId,
-                onClickVenue,
-                onLongClickVenue,
-                modifier = Modifier
-                    .fillMaxSize(),
-            )
+            venueList(Modifier.fillMaxSize())
             Column(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
@@ -299,10 +297,8 @@ private fun MainScreenExtraContent(
     onShoutChange: (String) -> Unit,
     onCheckinButtonClicked: () -> Unit,
     checkinState: MainContract.CheckinState,
-    venuesState: MainContract.VenuesState,
-    onClickVenue: (String) -> Unit,
-    onLongClickVenue: (String) -> Unit,
-    selectedVenueId: String,
+    venueList: @Composable (Modifier) -> Unit,
+    selectedVenueId: String?,
     onDrivingModeCheckboxClicked: (Boolean) -> Unit,
     drivingEnabled: Boolean,
     onUpdateVenueListButtonClicked: () -> Unit,
@@ -318,15 +314,7 @@ private fun MainScreenExtraContent(
         verticalAlignment = Alignment.Top,
         modifier = modifier,
     ) {
-        VenueList(
-            venuesState,
-            locationState,
-            selectedVenueId,
-            onClickVenue,
-            onLongClickVenue,
-            modifier = Modifier
-                .weight(0.4f),
-        )
+        venueList(Modifier.weight(0.4f))
         ControlsColumn(
             locationState,
             shout,
@@ -358,10 +346,8 @@ private fun MainScreenPortraitMediumContent(
     onShoutChange: (String) -> Unit,
     onCheckinButtonClicked: () -> Unit,
     checkinState: MainContract.CheckinState,
-    venuesState: MainContract.VenuesState,
-    onClickVenue: (String) -> Unit,
-    onLongClickVenue: (String) -> Unit,
-    selectedVenueId: String,
+    venueList: @Composable (Modifier) -> Unit,
+    selectedVenueId: String?,
     onDrivingModeCheckboxClicked: (Boolean) -> Unit,
     drivingEnabled: Boolean,
     onUpdateVenueListButtonClicked: () -> Unit,
@@ -378,15 +364,7 @@ private fun MainScreenPortraitMediumContent(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier,
     ) {
-        VenueList(
-            venuesState,
-            locationState,
-            selectedVenueId,
-            onClickVenue,
-            onLongClickVenue,
-            modifier = Modifier
-                .weight(0.4f),
-        )
+        venueList(Modifier.weight(0.4f))
         ControlsColumn(
             locationState,
             shout,
@@ -426,7 +404,8 @@ fun MainScreen(
     val periodicLocationRetrievalEnabledState by viewModel.periodicLocationRetrievalEnabledState
 
     var shout by rememberSaveable { mutableStateOf("") }
-    var selectedVenueIdState by rememberSaveable { mutableStateOf("") }
+    var selectedVenueId by rememberSaveable { mutableStateOf<String?>(null) }
+    val selectedVenue = venuesState.selectedVenue(selectedVenueId)
     var isPrivateCheckin by rememberSaveable { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -441,14 +420,16 @@ fun MainScreen(
                 shout,
                 onShoutChange = { shout = it },
                 onCheckinButtonClicked = {
-                    coroutineScope.launch {
-                        viewModel.checkIn(selectedVenueIdState, shout, isPrivateCheckin)
-                        shout = ""
+                    selectedVenue?.let { venue ->
+                        coroutineScope.launch {
+                            viewModel.checkIn(venue.id, shout, isPrivateCheckin)
+                            shout = ""
+                        }
                     }
                 },
                 checkinState,
                 venuesState,
-                onClickVenue = { selectedVenueIdState = it },
+                onClickVenue = { selectedVenueId = it },
                 onLongClickVenue = { venueId ->
                     viewModel.onVibrationRequested()
                     coroutineScope.launch {
@@ -456,7 +437,7 @@ fun MainScreen(
                         shout = ""
                     }
                 },
-                selectedVenueId = selectedVenueIdState,
+                selectedVenueId = selectedVenue?.id,
                 onDrivingModeCheckboxClicked = {
                     coroutineScope.launch {
                         viewModel.onDrivingModeStateChanged(
@@ -587,59 +568,49 @@ private fun MainContract.SnackbarState.navigation() = when (this) {
 }
 
 @Composable
-private fun VenueColumn(
-    venues: ImmutableList<MainContract.Venue>,
-    selectedVenueIdState: String,
-    onClickVenue: (String) -> Unit,
-    onLongClickVenue: (String) -> Unit,
-) {
-    LazyColumn {
-        items(venues) { venue ->
-            VenueRow(
-                selected = venue.id == selectedVenueIdState,
-                onClick = onClickVenue,
-                onLongClick = onLongClickVenue,
-                venue = venue,
-            )
-        }
-    }
-}
-
-@Composable
-fun VenueList(
+private fun VenueList(
     venuesState: MainContract.VenuesState,
     locationState: MainContract.LocationState,
-    selectedVenueId: String,
+    selectedVenueId: String?,
     onClickVenue: (String) -> Unit,
     onLongClickVenue: (String) -> Unit,
+    listState: LazyListState,
     modifier: Modifier = Modifier,
 ) {
     Box(
         modifier = modifier,
         contentAlignment = Alignment.Center,
     ) {
-        when (venuesState) {
-            is MainContract.VenuesState.Error ->
-                Text(
-                    modifier = Modifier
-                        .height(225.dp)
-                        .fillMaxWidth(),
-                    text = "Error: ${venuesState.throwable.stackTraceToString()}",
-                )
-            is MainContract.VenuesState.Idle ->
-                VenueColumn(
-                    venues = venuesState.venues,
-                    selectedVenueIdState = selectedVenueId,
-                    onClickVenue = onClickVenue,
-                    onLongClickVenue = onLongClickVenue,
-                )
-            is MainContract.VenuesState.Loading ->
-                VenueColumn(
-                    venues = venuesState.lastVenues,
-                    selectedVenueIdState = selectedVenueId,
-                    onClickVenue = onClickVenue,
-                    onLongClickVenue = onLongClickVenue,
-                )
+        if (venuesState is MainContract.VenuesState.Error) {
+            Text(
+                modifier = Modifier
+                    .height(225.dp)
+                    .fillMaxWidth(),
+                text = "Error: ${venuesState.throwable.stackTraceToString()}",
+            )
+        } else {
+            val venues = venuesState.displayedVenues
+            SideEffect {
+                // Override key-based anchoring before the next measure only if the list was at the top.
+                val firstVisible = listState.layoutInfo.visibleItemsInfo.firstOrNull() ?: return@SideEffect
+                if (
+                    listState.firstVisibleItemIndex == 0 &&
+                    listState.firstVisibleItemScrollOffset == 0 &&
+                    firstVisible.key != venues.firstOrNull()?.id
+                ) {
+                    listState.requestScrollToItem(0)
+                }
+            }
+            LazyColumn(state = listState) {
+                items(venues, key = { it.id }) { venue ->
+                    VenueRow(
+                        selected = venue.id == selectedVenueId,
+                        onClick = onClickVenue,
+                        onLongClick = onLongClickVenue,
+                        venue = venue,
+                    )
+                }
+            }
         }
         if (
             locationState is MainContract.LocationState.Loading ||
@@ -724,7 +695,7 @@ private fun ControlsColumn(
     onShoutChange: (String) -> Unit,
     onCheckinButtonClicked: () -> Unit,
     checkinState: MainContract.CheckinState,
-    selectedVenueId: String,
+    selectedVenueId: String?,
     onDrivingModeCheckboxClicked: (Boolean) -> Unit,
     drivingEnabled: Boolean,
     onUpdateVenueListButtonClicked: () -> Unit,
@@ -769,7 +740,7 @@ private fun ControlsColumn(
                 onClick = onCheckinButtonClicked,
                 enabled = locationState is MainContract.LocationState.Loaded &&
                     checkinState !is MainContract.CheckinState.Loading &&
-                    selectedVenueId != "",
+                    !selectedVenueId.isNullOrEmpty(),
                 modifier = Modifier
                     .semantics { contentDescription = "Create a Checkin" },
             ) {

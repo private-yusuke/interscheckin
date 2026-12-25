@@ -1,5 +1,4 @@
 import io.gitlab.arturbosch.detekt.Detekt
-import io.gitlab.arturbosch.detekt.DetektPlugin
 import io.gitlab.arturbosch.detekt.DetektCreateBaselineTask
 import io.gitlab.arturbosch.detekt.report.ReportMergeTask
 
@@ -24,11 +23,12 @@ val reportMerge = tasks.register<ReportMergeTask>("reportMerge") {
     output.set(rootProject.layout.buildDirectory.file("reports/detekt/merge.xml")) // or "reports/detekt/merge.sarif"
 }
 subprojects {
-    apply(plugin = "io.gitlab.arturbosch.detekt")
+    apply(plugin = rootProject.libs.plugins.detekt.get().pluginId)
+    apply(plugin = rootProject.libs.plugins.dependency.analysis.get().pluginId)
 
     dependencies {
-        detektPlugins(rootProject.project.libs.detekt.formatting)
-        detektPlugins(rootProject.project.libs.twitter.compose.rules.detekt)
+        detektPlugins(rootProject.libs.detekt.formatting)
+        detektPlugins(rootProject.libs.twitter.compose.rules.detekt)
     }
 
     detekt {
@@ -40,15 +40,13 @@ subprojects {
         autoCorrect = true
     }
 
-    plugins.withType<DetektPlugin> {
-        tasks.withType<Detekt> detekt@{
-            finalizedBy(reportMerge)
-            reports.xml.required.set(true)
-
-            reportMerge.configure {
-                input.from(this@detekt.xmlReportFile)
-            }
-        }
+    val detektTasks = tasks.withType<Detekt>()
+    detektTasks.configureEach {
+        finalizedBy(reportMerge)
+        reports.xml.required.set(true)
+    }
+    reportMerge.configure {
+        input.from(detektTasks.map { it.xmlReportFile })
     }
 }
 tasks.withType<Detekt>().configureEach {

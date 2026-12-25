@@ -2,21 +2,27 @@ package pub.yusuke.interscheckin.ui.main
 
 import android.os.Build
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onChildren
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.DpSize
@@ -34,6 +40,8 @@ import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import kotlinx.collections.immutable.toImmutableList
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assume
 import org.junit.Before
 import org.junit.Rule
@@ -63,6 +71,14 @@ class MainScreenTest {
 
     @Inject
     lateinit var fusedLocationProviderClient: FusedLocationProviderClient
+
+    private val venues = List(40) { index ->
+        MainScreenTestData.venue.copy(id = "id-$index", name = "Venue $index", distance = 500L + index, icon = null)
+    }.toImmutableList()
+    private val closerVenues = List(10) { index ->
+        MainScreenTestData.venue.copy(id = "near-$index", name = "Nearby $index", distance = 1L + index, icon = null)
+    }
+    private val refreshedState = MainContract.VenuesState.Idle((closerVenues + venues).toImmutableList())
 
     /**
      * See also [FakeMainViewModelModule] for initial setup
@@ -128,11 +144,44 @@ class MainScreenTest {
     }
 
     @Test
+    fun refreshAtTopShowsTheClosestNewVenueFirst() {
+        val state = mutableStateOf<MainContract.VenuesState>(MainContract.VenuesState.Idle(venues))
+        every { vm.venuesState } returns state
+        composeTestRule.setContent { MainScreen(navController = navController, viewModel = vm) }
+        val first = composeTestRule.onNodeWithText("Venue 0 (500 m)").assertIsDisplayed()
+        val originalTop = first.getUnclippedBoundsInRoot().top
+
+        state.value = MainContract.VenuesState.Loading(venues)
+        first.assertIsDisplayed()
+        state.value = refreshedState
+
+        val closest = composeTestRule.onNodeWithText("Nearby 0 (1 m)").assertIsDisplayed()
+        assertEquals(originalTop, closest.getUnclippedBoundsInRoot().top)
+    }
+
+    @Test
+    fun refreshPreservesAPartiallyScrolledFirstVenue() {
+        val state = mutableStateOf<MainContract.VenuesState>(MainContract.VenuesState.Idle(venues))
+        every { vm.venuesState } returns state
+        composeTestRule.setContent { MainScreen(navController = navController, viewModel = vm) }
+        val first = composeTestRule.onNodeWithText("Venue 0 (500 m)")
+        val originalTop = first.getUnclippedBoundsInRoot().top
+
+        state.value = MainContract.VenuesState.Loading(venues)
+        composeTestRule.onNode(hasScrollToIndexAction()).performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy ->
+            assertTrue(scrollBy(0f, 24f))
+        }
+        val scrolledTop = first.assertIsDisplayed().getUnclippedBoundsInRoot().top
+        assertTrue(scrolledTop < originalTop)
+
+        state.value = refreshedState
+        assertEquals(scrolledTop, first.assertIsDisplayed().getUnclippedBoundsInRoot().top)
+    }
+
+    @Test
     fun selectedVenueStaysVisibleAcrossPortraitAndLandscapeRestoration() {
-        val venues = List(40) { index ->
-            MainScreenTestData.venue.copy(id = "id-$index", name = "Venue $index", icon = null)
-        }.toImmutableList()
-        every { vm.venuesState } returns mutableStateOf(MainContract.VenuesState.Idle(venues))
+        val state = mutableStateOf<MainContract.VenuesState>(MainContract.VenuesState.Idle(venues))
+        every { vm.venuesState } returns state
 
         val restoration = StateRestorationTester(composeTestRule)
         val portrait = DpSize(400.dp, 800.dp)
@@ -142,16 +191,19 @@ class MainScreenTest {
                 MainScreen(navController = navController, viewModel = vm)
             }
         }
-        composeTestRule.onNode(hasScrollToIndexAction()).performScrollToIndex(20)
-        composeTestRule.onNodeWithText("Venue 20 (1 m)").performClick()
+        val list = composeTestRule.onNode(hasScrollToIndexAction())
+        list.performScrollToIndex(20)
+        composeTestRule.onNodeWithText("Venue 20 (520 m)").performClick()
 
         val selectedLabel = InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.main_venue_selected)
-        val selectedRow = hasText("Venue 20 (1 m)") and hasText(selectedLabel)
-        composeTestRule.onNode(selectedRow).assertIsDisplayed()
+        val selectedRow = hasText("Venue 20 (520 m)") and hasText(selectedLabel)
+        list.onChildren().onFirst().assert(selectedRow).assertIsDisplayed()
+        state.value = refreshedState
+        list.onChildren().onFirst().assert(selectedRow).assertIsDisplayed()
         for (newSize in listOf(DpSize(800.dp, 400.dp), portrait)) {
             size = newSize
             restoration.emulateSavedInstanceStateRestore()
-            composeTestRule.onNode(selectedRow).assertIsDisplayed()
+            list.onChildren().onFirst().assert(selectedRow).assertIsDisplayed()
             composeTestRule.onNodeWithContentDescription("Create a Checkin").assertIsEnabled()
         }
 

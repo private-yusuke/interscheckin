@@ -46,6 +46,7 @@ import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -588,8 +589,20 @@ private fun VenueList(
                 text = "Error: ${venuesState.throwable.stackTraceToString()}",
             )
         } else {
+            val venues = venuesState.displayedVenues
+            SideEffect {
+                // Override key-based anchoring before the next measure only if the list was at the top.
+                val firstVisible = listState.layoutInfo.visibleItemsInfo.firstOrNull() ?: return@SideEffect
+                if (
+                    listState.firstVisibleItemIndex == 0 &&
+                    listState.firstVisibleItemScrollOffset == 0 &&
+                    firstVisible.key != venues.firstOrNull()?.id
+                ) {
+                    listState.requestScrollToItem(0)
+                }
+            }
             LazyColumn(state = listState) {
-                items(venuesState.displayedVenues, key = { it.id }) { venue ->
+                items(venues, key = { it.id }) { venue ->
                     VenueRow(
                         selected = venue.id == selectedVenueId,
                         onClick = onClickVenue,

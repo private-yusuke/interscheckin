@@ -176,7 +176,8 @@ private fun CheckinRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (checkin.venue.icon == null) {
+        val icon = checkin.venue.icon
+        if (icon == null) {
             Text("no icon")
         } else {
             Box(
@@ -187,8 +188,8 @@ private fun CheckinRow(
                 contentAlignment = Alignment.Center,
             ) {
                 Image(
-                    painter = rememberAsyncImagePainter(checkin.venue.icon.url),
-                    contentDescription = checkin.venue.icon.name,
+                    painter = rememberAsyncImagePainter(icon.url),
+                    contentDescription = icon.name,
                     modifier = Modifier.size(32.dp),
                     colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.inversePrimary),
                 )

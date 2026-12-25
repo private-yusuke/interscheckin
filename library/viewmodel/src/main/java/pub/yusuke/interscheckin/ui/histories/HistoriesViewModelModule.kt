@@ -1,4 +1,4 @@
-package pub.yusuke.interscheckin.ui.main
+package pub.yusuke.interscheckin.ui.histories
 
 import dagger.Binds
 import dagger.Module
@@ -7,7 +7,7 @@ import dagger.hilt.android.components.ViewModelComponent
 
 @Module
 @InstallIn(ViewModelComponent::class)
-internal interface MainViewModelModule {
+interface HistoriesViewModelModule {
     @Binds
-    fun bindInteractor(interactor: MainInteractor): MainContract.Interactor
+    fun bindPaging(paging: HistoriesPaging): HistoriesContract.Paging
 }

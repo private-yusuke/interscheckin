@@ -1,16 +1,12 @@
 package pub.yusuke.interscheckin.ui.main
 
-import android.annotation.SuppressLint
-import android.location.Location
-import android.os.VibrationEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.android.gms.location.LocationRequest
-import com.google.android.gms.location.Priority
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -20,8 +16,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import pub.yusuke.foursquareclient.FoursquareClient
 import pub.yusuke.foursquareclient.FoursquareClientImpl
-import pub.yusuke.interscheckin.navigation.entity.translate
-import pub.yusuke.interscheckin.ui.utils.emptyImmutableList
 import javax.inject.Inject
 
 @HiltViewModel
@@ -41,7 +35,7 @@ class MainViewModel @Inject constructor(
     override val checkinState: State<MainContract.CheckinState> = _checkinState
 
     private var _venuesState: MutableState<MainContract.VenuesState> =
-        mutableStateOf(MainContract.VenuesState.Idle(emptyImmutableList()))
+        mutableStateOf(MainContract.VenuesState.Idle(persistentListOf()))
     override var venuesState: State<MainContract.VenuesState> = _venuesState
 
     private var _locationState: MutableState<MainContract.LocationState> =
@@ -68,16 +62,12 @@ class MainViewModel @Inject constructor(
                     _periodicLocationRetrievalEnabledState.value = when (it.enabled) {
                         false -> MainContract.PeriodicLocationRetrievalState.Disabled
                         true -> MainContract.PeriodicLocationRetrievalState.Enabled(
-                            interval = it.intervalPreset.translate().interval,
+                            interval = it.intervalPreset.intervalSeconds,
                         )
                     }
 
                     if (it.enabled) {
-                        interactor.fetchLocationFlow(
-                            LocationRequest.Builder(it.intervalPreset.translate().interval * 1000)
-                                .setPriority(Priority.PRIORITY_HIGH_ACCURACY)
-                                .build(),
-                        ).collectLatest { location ->
+                        interactor.fetchLocationFlow(it.intervalPreset.intervalSeconds).collectLatest { location ->
                             updateLocation(location)
                         }
                     } else {
@@ -108,7 +98,7 @@ class MainViewModel @Inject constructor(
 
         when (val it = locationState.value) {
             is MainContract.LocationState.Loading ->
-                MainContract.VenuesState.Idle(emptyImmutableList())
+                MainContract.VenuesState.Idle(persistentListOf())
 
             is MainContract.LocationState.Error ->
                 MainContract.VenuesState.Error(it.throwable)
@@ -130,7 +120,7 @@ class MainViewModel @Inject constructor(
                             else ->
                                 MainContract.SnackbarState.UnexpectedError(it)
                         }
-                    _venuesState.value = MainContract.VenuesState.Idle(emptyImmutableList())
+                    _venuesState.value = MainContract.VenuesState.Idle(persistentListOf())
                 }
 
             MainContract.LocationState.Unavailable -> error("Venues cannot be loaded while locationState is Unavailable")
@@ -148,7 +138,7 @@ class MainViewModel @Inject constructor(
         shout: String?,
         isPrivate: Boolean,
     ) {
-        val location: Location = when (val it = _locationState.value) {
+        val location: MainContract.Location = when (val it = _locationState.value) {
             is MainContract.LocationState.Loading -> requireNotNull(it.lastLocation)
             is MainContract.LocationState.Loaded -> it.location
             is MainContract.LocationState.Error,
@@ -201,12 +191,8 @@ class MainViewModel @Inject constructor(
             isPrivate = isPrivate,
         )
 
-    override fun onVibrationRequested() =
-        interactor.vibrate(
-            VibrationEffect.createOneShot(200, VibrationEffect.DEFAULT_AMPLITUDE),
-        )
+    override fun onVibrationRequested() = interactor.vibrate()
 
-    @SuppressLint("MissingPermission")
     override suspend fun onLocationUpdateRequested() {
         val lastLocation = locationState.value.location()
         _locationState.value = MainContract.LocationState.Loading(lastLocation)
@@ -217,7 +203,7 @@ class MainViewModel @Inject constructor(
         updateLocation(location)
     }
 
-    private suspend fun updateLocation(location: Location) {
+    private suspend fun updateLocation(location: MainContract.Location) {
         val lastLocation = locationState.value.location()
         _locationState.value = MainContract.LocationState.Loaded(
             location = location,
@@ -237,7 +223,7 @@ class MainViewModel @Inject constructor(
         _snackbarMessageState.value = MainContract.SnackbarState.None
     }
 
-    private suspend fun fetchSortedVenues(location: Location) =
+    private suspend fun fetchSortedVenues(location: MainContract.Location) =
         interactor.fetchVenues(
             latitude = location.latitude,
             longitude = location.longitude,
@@ -254,7 +240,7 @@ class MainViewModel @Inject constructor(
         if (!interactor.locationProvidersAvailable()) {
             _snackbarMessageState.value = MainContract.SnackbarState.LocationProvidersNotAvailable
             _locationState.value = MainContract.LocationState.Unavailable
-            _venuesState.value = MainContract.VenuesState.Idle(emptyImmutableList())
+            _venuesState.value = MainContract.VenuesState.Idle(persistentListOf())
             return false
         } else if (!interactor.preciseLocationAccessAvailable()) {
             _snackbarMessageState.value = MainContract.SnackbarState.PreciseLocationNotAvailable
@@ -262,7 +248,7 @@ class MainViewModel @Inject constructor(
         return true
     }
 
-    private fun MainContract.LocationState.location(): Location? = when (this) {
+    private fun MainContract.LocationState.location(): MainContract.Location? = when (this) {
         is MainContract.LocationState.Loaded -> location
         is MainContract.LocationState.Loading -> lastLocation
         is MainContract.LocationState.Error,

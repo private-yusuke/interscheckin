@@ -1,9 +1,6 @@
 package pub.yusuke.interscheckin.ui.main
 
-import android.location.Location
-import android.os.VibrationEffect
 import androidx.compose.runtime.State
-import com.google.android.gms.location.LocationRequest
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.flow.Flow
 import pub.yusuke.interscheckin.repositories.periodiclocationretrieval.PeriodicLocationRetrievalPreferences
@@ -40,9 +37,7 @@ interface MainContract {
         ): List<Venue>
 
         suspend fun fetchLocation(): Location
-        fun fetchLocationFlow(
-            locationRequest: LocationRequest,
-        ): Flow<Location>
+        fun fetchLocationFlow(intervalSeconds: Long): Flow<Location>
         fun fetchDrivingModeFlow(): Flow<Boolean>
         suspend fun enableDrivingMode(enabled: Boolean)
         suspend fun createCheckin(
@@ -58,7 +53,13 @@ interface MainContract {
         fun fetchPeriodicLocationRetrievalPreferencesFlow(): Flow<PeriodicLocationRetrievalPreferences>
         suspend fun enablePeriodicLocationRetrieval(enabled: Boolean)
 
-        fun vibrate(vibrationEffect: VibrationEffect)
+        fun vibrate()
+    }
+
+    interface Location {
+        val latitude: Double
+        val longitude: Double
+        val accuracy: Float
     }
 
     data class Venue(

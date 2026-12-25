@@ -22,6 +22,11 @@ object MainScreenTestData {
 
     val location = Location("")
 
-    val locationStateLoaded = MainContract.LocationState.Loaded(location)
-    val locationStateLoading = MainContract.LocationState.Loading(location)
+    private val fix = object : MainContract.Location {
+        override val latitude = location.latitude
+        override val longitude = location.longitude
+        override val accuracy = location.accuracy
+    }
+    val locationStateLoaded = MainContract.LocationState.Loaded(fix)
+    val locationStateLoading = MainContract.LocationState.Loading(fix)
 }

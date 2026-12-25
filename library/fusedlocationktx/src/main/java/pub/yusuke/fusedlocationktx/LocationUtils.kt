@@ -14,8 +14,6 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 
-fun Location.toFormattedString() = "$latitude, $longitude"
-
 @SuppressLint("MissingPermission")
 suspend fun FusedLocationProviderClient.currentLocation(): Location = suspendCoroutine { cont ->
     val currentLocationRequest = CurrentLocationRequest

@@ -9,7 +9,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SplashViewModel @Inject constructor(
-    private val interactor: SplashInteractor,
+    private val interactor: SplashContract.Interactor,
 ) : ViewModel(), SplashContract.ViewModel {
     private val _nextInterscheckinScreenStateFlow: MutableStateFlow<InterscheckinScreens?> =
         MutableStateFlow(null)

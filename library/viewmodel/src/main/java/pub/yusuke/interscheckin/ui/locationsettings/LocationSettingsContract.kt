@@ -1,7 +1,7 @@
 package pub.yusuke.interscheckin.ui.locationsettings
 
 import kotlinx.coroutines.flow.StateFlow
-import pub.yusuke.interscheckin.navigation.entity.PeriodicLocationRetrievalIntervalPreset
+import pub.yusuke.interscheckin.repositories.periodiclocationretrieval.PeriodicLocationRetrievalIntervalPreset
 
 interface LocationSettingsContract {
     interface ViewModel {

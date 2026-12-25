@@ -6,7 +6,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ResetSettingsViewModel @Inject constructor(
-    private val interactor: ResetSettingsInteractor,
+    private val interactor: ResetSettingsContract.Interactor,
 ) : ViewModel(), ResetSettingsContract.ViewModel {
     override suspend fun resetCachedVenues() {
         interactor.resetCachedVenuesDatabase()

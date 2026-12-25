@@ -64,7 +64,7 @@ dependencies {
     androidTestImplementation(platform(libs.androidx.compose.bom))
 
     implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.lifecycle.viewmodel.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.core)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.ui.core)
     implementation(libs.androidx.compose.ui.tooling.preview)
@@ -88,13 +88,14 @@ dependencies {
 
     implementation(project(path = ":library:foursquare-client"))
     implementation(project(path = ":library:repositories"))
+    implementation(project(path = ":library:viewmodel"))
     ksp(libs.dagger.hilt.compiler)
     constraints {
         add("ksp", libs.kotlin.metadata.jvm) {
             because("Hilt must read metadata produced by the project Kotlin compiler")
         }
     }
-    implementation(project(path = ":library:fusedlocationktx"))
+    androidTestImplementation(project(path = ":library:fusedlocationktx"))
     testImplementation(libs.junit)
     testImplementation(libs.mockk.core)
     androidTestImplementation(libs.mockk.android)

@@ -77,7 +77,6 @@ import coil.compose.rememberAsyncImagePainter
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
-import pub.yusuke.fusedlocationktx.toFormattedString
 import pub.yusuke.interscheckin.R
 import pub.yusuke.interscheckin.navigation.InterscheckinScreens
 import pub.yusuke.interscheckin.ui.theme.InterscheckinTextStyle
@@ -647,7 +646,8 @@ private fun VenueRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (venue.icon == null) {
+            val icon = venue.icon
+            if (icon == null) {
                 Text("no icon")
             } else {
                 Box(
@@ -658,8 +658,8 @@ private fun VenueRow(
                     contentAlignment = Alignment.Center,
                 ) {
                     Image(
-                        painter = rememberAsyncImagePainter(venue.icon.url),
-                        contentDescription = venue.icon.name,
+                        painter = rememberAsyncImagePainter(icon.url),
+                        contentDescription = icon.name,
                         modifier = Modifier.size(32.dp),
                         colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.inversePrimary),
                     )
@@ -717,7 +717,7 @@ private fun ControlsColumn(
                 is MainContract.LocationState.Loading -> stringResource(R.string.main_location_loading)
                 is MainContract.LocationState.Loaded -> stringResource(
                     R.string.main_location_loaded,
-                    it.location.toFormattedString(),
+                    "${it.location.latitude}, ${it.location.longitude}",
                     it.location.accuracy,
                 )
 

@@ -11,6 +11,7 @@ import androidx.annotation.FloatRange
 import androidx.core.content.ContextCompat
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.Priority
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -26,6 +27,7 @@ import pub.yusuke.interscheckin.repositories.periodiclocationretrieval.PeriodicL
 import pub.yusuke.interscheckin.repositories.userpreferences.UserPreferencesRepository
 import pub.yusuke.interscheckin.repositories.visitedvenues.VisitedVenue
 import pub.yusuke.interscheckin.repositories.visitedvenues.VisitedVenueDao
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import kotlin.math.roundToLong
 
@@ -64,13 +66,15 @@ class MainInteractor @Inject constructor(
         }.toList()
     }
 
-    override suspend fun fetchLocation(): Location =
-        fusedLocationProviderClient
-            .currentLocation()
+    override suspend fun fetchLocation(): MainContract.Location =
+        AndroidLocation(fusedLocationProviderClient.currentLocation())
 
-    override fun fetchLocationFlow(locationRequest: LocationRequest): Flow<Location> =
-        fusedLocationProviderClient
-            .locationFlow(locationRequest)
+    override fun fetchLocationFlow(intervalSeconds: Long): Flow<MainContract.Location> {
+        val request = LocationRequest.Builder(TimeUnit.SECONDS.toMillis(intervalSeconds))
+            .setPriority(Priority.PRIORITY_HIGH_ACCURACY)
+            .build()
+        return fusedLocationProviderClient.locationFlow(request).map(::AndroidLocation)
+    }
 
     override fun fetchDrivingModeFlow(): Flow<Boolean> =
         userPreferencesRepository
@@ -113,8 +117,8 @@ class MainInteractor @Inject constructor(
         periodicLocationRetrievalRepository.enablePeriodicLocationRetrieval(enabled)
     }
 
-    override fun vibrate(vibrationEffect: VibrationEffect) =
-        vibrator.vibrate(vibrationEffect)
+    override fun vibrate() =
+        vibrator.vibrate(VibrationEffect.createOneShot(200, VibrationEffect.DEFAULT_AMPLITUDE))
 
     private fun List<Venue>.translateToMainContractVenues(): List<MainContract.Venue> =
         map { it.translateToMainContractVenue() }
@@ -186,4 +190,11 @@ class MainInteractor @Inject constructor(
         )
         return results.first()
     }
+}
+
+// Delegate equality to the original fix so repeated location updates keep the same refresh behavior.
+private data class AndroidLocation(private val fix: Location) : MainContract.Location {
+    override val latitude: Double get() = fix.latitude
+    override val longitude: Double get() = fix.longitude
+    override val accuracy: Float get() = fix.accuracy
 }

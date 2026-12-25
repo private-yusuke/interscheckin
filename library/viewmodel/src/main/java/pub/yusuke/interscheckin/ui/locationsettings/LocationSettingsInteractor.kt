@@ -1,7 +1,6 @@
 package pub.yusuke.interscheckin.ui.locationsettings
 
-import pub.yusuke.interscheckin.navigation.entity.PeriodicLocationRetrievalIntervalPreset
-import pub.yusuke.interscheckin.navigation.entity.translate
+import pub.yusuke.interscheckin.repositories.periodiclocationretrieval.PeriodicLocationRetrievalIntervalPreset
 import pub.yusuke.interscheckin.repositories.periodiclocationretrieval.PeriodicLocationRetrievalRepository
 import javax.inject.Inject
 
@@ -16,9 +15,9 @@ class LocationSettingsInteractor @Inject constructor(
         periodicLocationRetrievalRepository.fetchInitialPreferences().enabled
 
     override suspend fun setPeriodicLocationRetrievalIntervalPreset(preset: PeriodicLocationRetrievalIntervalPreset) {
-        periodicLocationRetrievalRepository.setIntervalPreset(preset.translate())
+        periodicLocationRetrievalRepository.setIntervalPreset(preset)
     }
 
     override suspend fun getPeriodicLocationRetrievalIntervalPreset(): PeriodicLocationRetrievalIntervalPreset =
-        periodicLocationRetrievalRepository.fetchInitialPreferences().intervalPreset.translate()
+        periodicLocationRetrievalRepository.fetchInitialPreferences().intervalPreset
 }

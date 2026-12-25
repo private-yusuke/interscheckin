@@ -29,7 +29,7 @@ import androidx.navigation.NavController
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import pub.yusuke.interscheckin.R
 import pub.yusuke.interscheckin.navigation.InterscheckinScreens
-import pub.yusuke.interscheckin.navigation.entity.PeriodicLocationRetrievalIntervalPreset
+import pub.yusuke.interscheckin.repositories.periodiclocationretrieval.PeriodicLocationRetrievalIntervalPreset
 import pub.yusuke.interscheckin.ui.theme.InterscheckinTextStyle
 import pub.yusuke.interscheckin.ui.theme.InterscheckinTheme
 import pub.yusuke.interscheckin.ui.utils.InterscheckinTopBar
@@ -245,7 +245,7 @@ private fun PeriodicLocationRetrievalIntervalPresetSettingsColumn(
 
 @Composable
 private fun PeriodicLocationRetrievalIntervalPreset.name(): String = when (this) {
-    PeriodicLocationRetrievalIntervalPreset.Low -> stringResource(R.string.location_settings_periodic_location_retrieval_interval_preset_low, interval)
-    PeriodicLocationRetrievalIntervalPreset.Medium -> stringResource(R.string.location_settings_periodic_location_retrieval_interval_preset_medium, interval)
-    PeriodicLocationRetrievalIntervalPreset.High -> stringResource(R.string.location_settings_periodic_location_retrieval_interval_preset_high, interval)
+    PeriodicLocationRetrievalIntervalPreset.Low -> stringResource(R.string.location_settings_periodic_location_retrieval_interval_preset_low, intervalSeconds)
+    PeriodicLocationRetrievalIntervalPreset.Medium -> stringResource(R.string.location_settings_periodic_location_retrieval_interval_preset_medium, intervalSeconds)
+    PeriodicLocationRetrievalIntervalPreset.High -> stringResource(R.string.location_settings_periodic_location_retrieval_interval_preset_high, intervalSeconds)
 }
